@@ -1,0 +1,15 @@
+lake/
+data/raw/
+_dryrun/
+.env
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+
+facts.json
+.ruff_cache/
+*.pyc
+
