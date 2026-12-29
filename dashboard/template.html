@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>StreamBharat · Audience intelligence</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      color: #13263b;
+      font:
+        14px system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      background: #10243c;
+      color: white;
+    }
+    header > div,
+    main {
+      width: min(1376px, 94%);
+      margin: auto;
+    }
+    header > div,
+    .flex,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header > div {
+      min-height: 76px;
+      gap: 4vw;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -0.8px;
+    }
+    strong b {
+      color: #6be3d5;
+    }
+    .logo {
+      display: inline-grid;
+      place-items: center;
+      background: #39d1b9;
+      color: #10243c;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 17px;
+      margin-right: 10px;
+    }
+    nav {
+      gap: 1vw;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #dbe2eb;
+      border-radius: 8px;
+      padding: 9px 13px;
+      color: inherit;
+      background: white;
+      cursor: pointer;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #b6c6d7;
+      padding: 25px 10px;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    nav button.on {
+      color: white;
+      border-color: #4ad6c5;
+    }
+    header small {
+      margin-left: auto;
+      color: #bad0de;
+    }
+    .flex {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 29px;
+      letter-spacing: -1px;
+      margin: 0 0 4px;
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.4px;
+      margin: 0 0 6px;
+    }
+    small,
+    p {
+      color: #64778c;
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .heading {
+      margin: 29px 0 22px;
+    }
+    .grid,
+    .cards {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    }
+    .cards {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    article {
+      background: white;
+      border: 1px solid #dfe6ed;
+      border-radius: 15px;
+      padding: 21px;
+      min-width: 0;
+      box-shadow: 0 3px 5px #182c4103;
+      overflow: auto;
+    }
+    .stat {
+      font-size: clamp(23px, 2vw, 32px);
+      font-weight: 670;
+      letter-spacing: -1px;
+      margin: 8px 0 3px;
+    }
+    .cards article {
+      position: relative;
+    }
+    .spark {
+      width: 33%;
+      position: absolute;
+      right: 12px;
+      top: 28px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+    }
+    svg text {
+      font: 12px system-ui;
+      fill: #698096;
+    }
+    .chart {
+      position: relative;
+      margin-top: 14px;
+    }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #10243c;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      top: 8px;
+      white-space: nowrap;
+    }
+    .bar {
+      margin: 15px 0 0;
+    }
+    .bar .flex {
+      font-size: 13px;
+      flex-wrap: nowrap;
+    }
+    .bar span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track {
+      height: 7px;
+      border-radius: 10px;
+      background: #edf2f7;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 11px 8px;
+      border-bottom: 1px solid #edf0f5;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #63748a;
+      font-size: 12px;
+      background: #f6f8fb;
+    }
+    tr:hover {
+      background: #f1faf9;
+    }
+    .pill {
+      border-radius: 8px;
+      background: #e6f7f3;
+      color: #08776d;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .note {
+      background: #eff7ff;
+      padding: 14px;
+      border-radius: 10px;
+      color: #355474;
+      margin-top: 16px;
+      line-height: 1.55;
+    }
+    footer {
+      padding: 5px 0 24px;
+      color: #63748a;
+      font-size: 12px;
+    }
+    button:hover {
+      filter: brightness(0.94);
+    }
+    nav button:hover {
+      color: white;
+    }
+    #csv {
+      background: #15324d;
+      color: white;
+    }
+    #lang {
+      max-width: 118px;
+    }
+    input {
+      max-width: 180px;
+    }
+    @media (max-width: 960px) {
+      header > div {
+        flex-wrap: wrap;
+        padding-top: 14px;
+        gap: 12px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        overflow: auto;
+      }
+      nav button {
+        white-space: nowrap;
+        padding: 12px 6px;
+      }
+      .cards {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .heading {
+        margin: 18px 0;
+      }
+      .spark {
+        width: 26%;
+      }
+    }
+    @media (max-width: 540px) {
+      body {
+        font-size: 13px;
+      }
+      article {
+        padding: 14px;
+      }
+      .cards,
+      .grid {
+        gap: 10px;
+      }
+      .spark,
+      header small {
+        display: none;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .chart svg {
+        min-width: 510px;
+      }
+      .chart {
+        overflow: auto;
+      }
+      .stat {
+        font-size: 21px;
+      }
+      .cards small {
+        font-size: 11px;
+      }
+      .flex {
+        gap: 7px;
+      }
+      select,
+      button {
+        padding: 7px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <strong
+        ><span class="logo">&#9654;&#xfe0e;</span>Stream<b>Bharat</b></strong
+      >
+      <nav id="tabs"></nav>
+      <small>OTT analytics &nbsp; / &nbsp; IST</small>
+    </div>
+  </header>
+  <main>
+    <div class="flex heading">
+      <div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+      <div class="flex">
+        <select aria-label="Period" id="period">
+          <option value="">Jul – Oct 2026</option>
+          <option value="07">July 2026</option>
+          <option value="08">August 2026</option>
+          <option value="09">September 2026</option>
+          <option value="10">October 2026</option></select
+        ><button id="csv">↓ Export CSV</button>
+      </div>
+    </div>
+    <div id="body"></div>
+    <footer id="foot"></footer>
+  </main>
+  <script>
+    const D = __DATA__,
+      $ = (id) => document.getElementById(id),
+      names = [
+        "Overview",
+        "Content",
+        "Ad sales",
+        "Finance",
+        "Data quality",
+        "Pipeline",
+      ],
+      titles = [
+        "Audience overview",
+        "Content performance",
+        "Ad delivery",
+        "Revenue reconciliation",
+        "Quality checks",
+        "Pipeline health",
+      ],
+      colors = ["#008d82", "#536ad3", "#dc762d", "#9a53bb"],
+      fmt = (n, p = 0) =>
+        Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: p }),
+      esc = (x) =>
+        String(x ?? "—")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      month = (m) => ["July", "August", "September", "October"][+m - 7],
+      sum = (a, j) => a.reduce((v, r) => v + (+r[j] || 0), 0);
+    let tab = 0,
+      metric = 1,
+      lang = "",
+      output = [],
+      headers = [];
+    function group(src, m) {
+      let map = new Map();
+      for (let [mo, key, ...vs] of src) {
+        if (m && mo !== m) continue;
+        let a = map.get(key) || vs.map(() => 0);
+        map.set(
+          key,
+          vs.map((v, i) => a[i] + v),
+        );
+      }
+      return [...map].map(([k, v]) => [k, ...v]).sort((a, b) => b[1] - a[1]);
+    }
+    function table(h, rows) {
+      return (
+        "<table><thead><tr>" +
+        h.map((x) => "<th>" + esc(x) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" +
+              r.map((x) => "<td>" + esc(x) + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      );
+    }
+    function panel(t, p, x) {
+      return "<article><h2>" + t + "</h2><p>" + p + "</p>" + x + "</article>";
+    }
+    function bars(rows, c = colors[0]) {
+      let max = Math.max(1, ...rows.map((x) => x[1]));
+      return rows
+        .map(
+          ([k, n]) =>
+            '<div class="bar"><div class="flex"><span>' +
+            esc(k) +
+            "</span><b>" +
+            fmt(n) +
+            '</b></div><div class="track"><i style="background:' +
+            c +
+            ";width:" +
+            (100 * n) / max +
+            '%"></i></div></div>',
+        )
+        .join("");
+    }
+    function spark(a, c) {
+      let max = Math.max(...a),
+        min = Math.min(...a);
+      return (
+        '<svg class="spark" viewBox="0 0 100 40"><polyline fill="none" stroke="' +
+        c +
+        '" stroke-width="2" points="' +
+        a
+          .map(
+            (v, i) =>
+              (i * 98) / (a.length - 1) +
+              "," +
+              (37 - (33 * (v - min)) / (max - min || 1)),
+          )
+          .join(" ") +
+        '"/></svg>'
+      );
+    }
+    function cards(items) {
+      return (
+        '<div class="cards">' +
+        items
+          .map(
+            ([k, v, p, a], i) =>
+              "<article><small>" +
+              k +
+              '</small><div class="stat">' +
+              v +
+              "</div><small>" +
+              p +
+              "</small>" +
+              (a ? spark(a, colors[i]) : "") +
+              "</article>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function graph(rows, j, c) {
+      let a = rows.map((r) => +r[j] || 0),
+        max = Math.ceil(Math.max(...a, 1) / 4) * 4,
+        X = (i) => 54 + (i * 636) / (a.length - 1),
+        Y = (v) => 232 - (210 * v) / max,
+        points = a.map((v, i) => X(i) + "," + Y(v)).join(" "),
+        peak = a.indexOf(Math.max(...a)),
+        svg =
+          '<svg viewBox="0 0 720 272"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' +
+          c +
+          '" stop-opacity=".23"/><stop offset="1" stop-color="' +
+          c +
+          '" stop-opacity=".015"/></linearGradient></defs>';
+      for (let i = 0; i <= 4; i++) {
+        let v = (max * i) / 4,
+          y = Y(v);
+        svg +=
+          '<path d="M54 ' +
+          y +
+          'H690" stroke="#e1e8ef" stroke-dasharray="4 3"/><text x="46" y="' +
+          (y + 4) +
+          '" text-anchor="end">' +
+          fmt(v) +
+          "</text>";
+      }
+      for (let i = 0; i <= 6; i++) {
+        let k = Math.round(((a.length - 1) * i) / 6);
+        svg +=
+          '<text text-anchor="middle" x="' +
+          X(k) +
+          '" y="258">' +
+          rows[k][0].slice(8) +
+          " " +
+          month(rows[k][0].slice(5, 7)).slice(0, 3) +
+          "</text>";
+      }
+      svg +=
+        '<polygon points="54,232 ' +
+        points +
+        ' 690,232" fill="url(#fill)"/><polyline points="' +
+        points +
+        '" fill="none" stroke="' +
+        c +
+        '" stroke-width="2.5" stroke-linejoin="round"/><circle cx="' +
+        X(peak) +
+        '" cy="' +
+        Y(max - (max - a[peak])) +
+        '" r="5" fill="' +
+        c +
+        '" stroke="white" stroke-width="2"/>';
+      return (
+        '<div class="chart">' +
+        svg +
+        a
+          .map(
+            (v, i) =>
+              '<rect x="' +
+              (X(i) - 318 / (a.length - 1)) +
+              '" y="12" width="' +
+              636 / (a.length - 1) +
+              '" height="224" fill="transparent" onmouseenter="tip(this,' +
+              i +
+              "," +
+              a.length +
+              ')" onmouseleave="this.parentNode.nextSibling.hidden=true" data-text="' +
+              rows[i][0] +
+              " · " +
+              fmt(v, 1) +
+              '"/>',
+          )
+          .join("") +
+        '</svg><div class="tooltip" hidden></div></div><small>Peak &nbsp; ' +
+        rows[peak][0] +
+        " &nbsp; · &nbsp; " +
+        fmt(a[peak], 1) +
+        "</small>"
+      );
+    }
+    function tip(el, i, n) {
+      let t = el.parentNode.nextSibling;
+      t.hidden = false;
+      t.textContent = el.dataset.text;
+      t.style.left = Math.min(68, (100 * i) / n) + "%";
+    }
+    function render() {
+      let m = $("period").value,
+        d = D.daily.filter((r) => !m || r[0].slice(5, 7) == m),
+        h = sum(d, 1),
+        da = sum(d, 2) / d.length,
+        fill = (100 * sum(d, 5)) / sum(d, 4),
+        ads = group(D.ads, m),
+        rules = group(D.rules, m),
+        ts = group(
+          D.titles
+            .filter((r) => !lang || r[2] === lang)
+            .map((r) => [r[0], r[1], r[3]]),
+          m,
+        ),
+        html = "",
+        line = (t, p, j, c) => panel(t, p, graph(d, j, c)),
+        grid = (l, r) => '<div class="grid">' + l + r + "</div>",
+        money = (n) => "₹" + fmt(n),
+        series = (j) => d.map((r) => r[j] || 0);
+      $("tabs").innerHTML = names
+        .map(
+          (n, i) =>
+            '<button class="' +
+            (i === tab ? "on" : "") +
+            '" onclick="tab=' +
+            i +
+            ';render()">' +
+            n +
+            "</button>",
+        )
+        .join("");
+      $("title").textContent = titles[tab];
+      $("period").hidden = tab === 5;
+      $("subtitle").textContent =
+        tab === 5
+          ? "Latest recorded Kafka offsets and Delta writes"
+          : d.length + " days of viewing and billing activity · India";
+      headers = [
+        "Date",
+        "Watch hours",
+        "DAU",
+        "MAU",
+        "Breaks",
+        "Filled",
+        "Charges",
+        "Settled INR",
+        "Unsettled",
+        "Double",
+        "Rule hits",
+      ];
+      output = d;
+      if (tab === 0) {
+        html = cards([
+          ["Watch hours", fmt(h), "Across all titles", series(1)],
+          [
+            "Avg. daily users",
+            fmt(da, 1),
+            m ? fmt(d[0][3]) + " monthly users" : "Distinct users per day",
+            series(2),
+          ],
+          [
+            "Ad fill rate",
+            fmt(fill, 1) + "% ",
+            fmt(sum(d, 4)) + " breaks",
+            d.map((r) => r[5] / r[4]),
+          ],
+          [
+            "Settled revenue",
+            money(sum(d, 7)),
+            "One payment per charge",
+            series(7),
+          ],
+        ]);
+        let menu =
+          '<select aria-label="Chart metric" onchange="metric=+this.value;render()">' +
+          [
+            [1, "Watch hours"],
+            [2, "Daily users"],
+            [5, "Filled breaks"],
+            [7, "Settled INR"],
+          ]
+            .map(
+              ([k, v]) =>
+                '<option value="' +
+                k +
+                '" ' +
+                (metric === k ? "selected" : "") +
+                ">" +
+                v +
+                "</option>",
+            )
+            .join("") +
+          "</select>";
+        html += grid(
+          '<article><div class="flex"><h2>Daily activity</h2>' +
+            menu +
+            "</div>" +
+            graph(d, metric, colors[0]) +
+            "</article>",
+          panel(
+            "Most watched",
+            "Hours by title · episodes combined",
+            bars(ts.slice(0, 6), colors[1]),
+          ),
+        );
+        let pub = D.published.filter((x) => !m || x[0] === m);
+        html += grid(
+          panel(
+            "Audience reconciliation",
+            "Average daily active users",
+            pub.length
+              ? table(
+                  ["Month", "Published", "Revised", "Change"],
+                  pub.map(([mo, v, a, p]) => [month(mo), v, a, "+" + p + "%"]),
+                )
+              : '<div class="note">No published October benchmark.</div>',
+          ),
+          panel(
+            "Campaigns over cap",
+            "Impressions above the daily user limit",
+            bars(
+              [...ads]
+                .sort((a, b) => b[2] - a[2])
+                .slice(0, 3)
+                .map((r) => [r[0], r[2]]),
+              colors[2],
+            ),
+          ),
+        );
+      }
+      if (tab === 1) {
+        let langs = ["", ...new Set(D.titles.map((r) => r[2]))];
+        headers = ["Title", "Hours"];
+        output = ts;
+        html = grid(
+          panel(
+            "Top 10 by watch time",
+            'Primary language &nbsp; <select id="lang" aria-label="Language" onchange="lang=this.value;render()">' +
+              langs
+                .map(
+                  (l) =>
+                    "<option " +
+                    (l === lang ? "selected" : "") +
+                    ' value="' +
+                    esc(l) +
+                    '">' +
+                    esc(l || "All") +
+                    "</option>",
+                )
+                .join("") +
+              "</select>",
+            bars(ts.slice(0, 10)),
+          ),
+          panel(
+            "Dharavi Nights",
+            "Full season · unique profiles starting each episode, all months",
+            bars(
+              D.episodes.map((r) => ["Episode " + r[0], r[1]]),
+              colors[1],
+            ) +
+              '<div class="note">Episode 4 retained ' +
+              fmt((100 * D.episodes[3][1]) / D.episodes[2][1], 1) +
+              "% of the episode 3 audience by count.</div>",
+          ),
+        );
+      }
+      if (tab === 2) {
+        headers = [
+          "Campaign",
+          "Impressions",
+          "Over cap",
+          "Off target",
+          "Spend INR",
+        ];
+        output = ads;
+        html =
+          cards([
+            ["Fill rate", fmt(fill, 1) + "%", "Matched breaks"],
+            ["Unfilled", fmt(sum(d, 4) - sum(d, 5)), "Ad opportunities"],
+            ["Over cap", fmt(sum(ads, 2)), "Excess impressions"],
+            ["Spend", money(sum(ads, 4)), "At recorded CPM"],
+          ]) +
+          panel(
+            "Campaign performance",
+            "Sorted by impressions",
+            table(
+              headers,
+              ads.map(([k, ...r]) => [k, ...r.map((x) => fmt(x, 2))]),
+            ),
+          );
+      }
+      if (tab === 3) {
+        html =
+          cards([
+            ["Charged", fmt(sum(d, 6)), "Subscription events"],
+            ["Settled", money(sum(d, 7)), "Excludes extra payments"],
+            ["Unsettled", fmt(sum(d, 8)), "No match within five days"],
+            ["Double settlement", fmt(sum(d, 9)), "Charges to investigate"],
+          ]) +
+          line("Settled revenue", "INR by charge date", 7, colors[0]) +
+          panel(
+            "Quarterly royalties",
+            "Full quarters intersecting the selection · Q4 through October only",
+            table(
+              ["Partner", "Quarter", "Earned", "Payout incl. minimum"],
+              D.partners
+                .filter(
+                  (r) => !m || r[0].slice(5, 7) === (m === "10" ? "10" : "07"),
+                )
+                .map(([q, k, e, p]) => [
+                  k,
+                  q.slice(5, 7) === "07" ? "Q3" : "Q4",
+                  money(e),
+                  money(p),
+                ]),
+            ),
+          );
+      }
+      if (tab === 4) {
+        headers = ["Rule", "Hits", "Rows checked"];
+        output = rules;
+        html = grid(
+          line(
+            "Daily rule hits",
+            "A row can trigger multiple checks",
+            10,
+            colors[2],
+          ),
+          panel(
+            "Quarantine",
+            "Checks on playback and billing",
+            table(
+              headers,
+              rules.map(([k, v, n]) => [
+                k.replaceAll("_", " "),
+                fmt(v),
+                fmt(n),
+              ]),
+            ),
+          ),
+        );
+      }
+      if (tab === 5) {
+        headers = ["Topic", "Processed offset sum", "Lag"];
+        output = D.lag;
+        html =
+          grid(
+            panel(
+              "Kafka sources",
+              "Partition offsets at last check",
+              table(headers, D.lag),
+            ),
+            panel(
+              "Delta freshness",
+              "Last write · IST",
+              table(
+                ["Dataset", "Timestamp"],
+                D.fresh.map(([k, v]) => [k, v.slice(0, 19)]),
+              ),
+            ),
+          ) +
+          panel(
+            "Streaming queries",
+            "Peak rates and longest micro-batch",
+            table(
+              ["Query", "Input rows/s", "Processed rows/s", "Duration ms"],
+              D.rates,
+            ),
+          );
+      }
+      if (tab === 5 && D.leaders?.length)
+        html += grid(
+          panel(
+            "Trending by language",
+            "Most recent complete five-minute window in the live simulation",
+            table(["Language", "Title", "Starts", "Share %"], D.leaders),
+          ),
+          panel(
+            "Ad alerts",
+            "Unique incidents in the live simulation",
+            table(["Campaign", "Reason", "Count"], D.warnings || []),
+          ),
+        );
+      $("body").innerHTML = html;
+      $("foot").textContent =
+        "StreamBharat  /  Simulated dataset  •  PostgreSQL snapshot exported " +
+        new Date(D.asof).toUTCString();
+    }
+    $("period").onchange = render;
+    $("csv").onclick = () => {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            [headers, ...output]
+              .map((row) =>
+                row
+                  .map((v) => '"' + String(v ?? "").replaceAll('"', '""') + '"')
+                  .join(","),
+              )
+              .join("\n"),
+          ],
+          { type: "text/csv" },
+        ),
+      );
+      a.download = "StreamBharat-" + names[tab] + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    render();
+  </script>
+</html>

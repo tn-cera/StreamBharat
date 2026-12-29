@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>StreamBharat · Ten-minute walkthrough</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #10243c;
+      color: white;
+      font: 2vw system-ui;
+    }
+    section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8vw;
+    }
+    h1 {
+      font-size: 5vw;
+      letter-spacing: -0.2vw;
+      margin: 1vw 0 2vw;
+      line-height: 1.1;
+    }
+    b,
+    a {
+      color: #6be3d5;
+    }
+    p {
+      max-width: 76vw;
+      line-height: 1.5;
+      margin: 1vw 0;
+      color: #dbe5f3;
+    }
+    footer {
+      position: fixed;
+      bottom: 4vh;
+      right: 6vw;
+      font-size: 16px;
+      color: #acd3df;
+    }
+    button {
+      background: transparent;
+      border: 1px solid #6be3d5;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    section[hidden] {
+      display: none;
+    }
+  </style>
+  <section>
+    <b>01 / Business problem</b>
+    <h1>Can we trust the audience report?</h1>
+    <p>
+      StreamBharat receives events from seven systems. The September report
+      closed before a large batch of viewing data arrived.
+    </p>
+    <p>
+      We need to explain what changed and show that a replay will not inflate
+      the numbers.
+    </p>
+  </section>
+  <section>
+    <b>02 / Architecture</b>
+    <h1>From the player to the board</h1>
+    <p>
+      Kafka preserves keyed arrivals. Spark stores raw messages and their
+      offsets in Delta. Silver tables apply business rules and gold tables
+      produce metrics.
+    </p>
+    <p>
+      PostgreSQL serves the dashboard. Airflow defines the nightly run order.
+    </p>
+  </section>
+  <section>
+    <b>03 / Event identity</b>
+    <h1>1,612,215 unique events</h1>
+    <p>
+      9,687 repeated deliveries appeared in the original files. Replays added
+      more copies. We merge by event ID and preserve the raw offsets for audit.
+    </p>
+    <p>
+      Invalid payloads take a separate path. A corrected resend can enter the
+      clean table.
+    </p>
+  </section>
+  <section>
+    <b>04 / Event time</b>
+    <h1>September DAU rose 1.9%</h1>
+    <p>
+      7,323 September events arrived in October. The published average was 801.6
+      daily users. Reconciliation raised it to 816.8.
+    </p>
+    <p>
+      Keep the original figure, issue a revision and track the reporting cutoff.
+    </p>
+  </section>
+  <section>
+    <b>05 / Viewing</b>
+    <h1>What counts as watching?</h1>
+    <p>
+      Credit up to five minutes of progress per heartbeat. Exclude forward skips
+      and repeated final frames. Split sessions at 30 minutes of inactivity.
+    </p>
+    <p>
+      Dharavi Nights fell from 239 profiles starting episode three to 70
+      starting episode four.
+    </p>
+  </section>
+  <section>
+    <b>06 / Advertising</b>
+    <h1>494 excess impressions</h1>
+    <p>
+      One campaign repeatedly crossed its daily cap. Across the full feed,
+      41,981 impressions matched 49,953 breaks.
+    </p>
+    <p>
+      Investigate CMP007 and compare its targeting with the campaign agreement.
+    </p>
+  </section>
+  <section>
+    <b>07 / Finance</b>
+    <h1>262 unmatched charges</h1>
+    <p>
+      50 more charges matched multiple settlements. Allocate one confirmed
+      payment per charge. Review exceptions before releasing royalties.
+    </p>
+    <p>
+      Partner changes follow the viewing date. Quarterly guarantees can exceed
+      the earned amount.
+    </p>
+  </section>
+  <section>
+    <b>08 / Reliability</b>
+    <h1>13,600 extra deliveries</h1>
+    <p>
+      Replaying October 15 left unique events, watch time, impressions and
+      settled revenue unchanged. All 22 source partitions caught up.
+    </p>
+    <p>Kafka side effects still require deduplication after a crash.</p>
+  </section>
+  <section>
+    <b>09 / Product tour</b>
+    <h1>Explore September</h1>
+    <p>
+      Open the
+      <a target="_blank" href="../dashboard/StreamBharat.html">dashboard</a>.
+      Choose September and inspect the cricket final. Compare viewing with daily
+      users. Open Ad sales and Pipeline to review exceptions and lag.
+    </p>
+  </section>
+  <section>
+    <b>10 / Launch checklist</b>
+    <h1>What remains before production?</h1>
+    <p>
+      Run broker and worker outage drills. Validate the scheduled DAG and BI
+      deployment. Use replicated brokers, schema compatibility checks and
+      restricted service accounts.
+    </p>
+    <p>Keep source evidence alongside every published revision.</p>
+  </section>
+  <footer>
+    <button onclick="go(-1)">← Back</button> &nbsp; <span></span> &nbsp;
+    <button onclick="go(1)">Next →</button>
+  </footer>
+  <script>
+    let i = 0;
+    function go(n) {
+      i = Math.max(0, Math.min(9, i + n));
+      document
+        .querySelectorAll("section")
+        .forEach((e, j) => (e.hidden = i !== j));
+      document.querySelector("span").textContent = i + 1 + " / 10";
+    }
+    go(0);
+    onkeydown = (e) => {
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+  </script>
+</html>

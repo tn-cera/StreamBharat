@@ -1,0 +1,6 @@
+- {name: unknown_title, table: player, severity: FAIL, condition: "known_id is null"}
+- {name: kids_restricted, table: player, severity: WARN, condition: "is_kids and age_rating in ('16+','18+') and event_type='start'"}
+- {name: expired_licence, table: player, severity: WARN, condition: "day>licence_end and event_type='heartbeat'"}
+- {name: past_duration, table: player, severity: WARN, condition: "event_type='heartbeat' and position_sec>duration_sec"}
+- {name: plan_price, table: billing, severity: FAIL, condition: "event_type in ('renew','subscribe','upgrade','downgrade') and (price_inr_per_month is null or int(price)!=price_inr_per_month)"}
+- {name: outside_catalog_period, table: player, severity: WARN, condition: "known_id is not null and title_id is null"}
