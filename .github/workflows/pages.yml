@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - dashboard/StreamBharat.html
+      - dashboard/live.js
+      - dashboard/replay.json
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -30,9 +32,13 @@ jobs:
         run: |
           mkdir _site
           cp dashboard/StreamBharat.html _site/index.html
+          if test -f dashboard/live.js; then cp dashboard/live.js dashboard/replay.json _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: dashboard-${{ github.run_attempt }}
       - name: Deploy dashboard
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: dashboard-${{ github.run_attempt }}
