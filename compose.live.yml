@@ -1,0 +1,25 @@
+# Use with docker-compose.yml after generating data/raw.
+x-live: &live
+  build: ./dashboard
+  environment:
+    DATABASE_URL: postgresql://ott:ott@postgres:5432/ottdw
+    KAFKA_BOOTSTRAP: kafka:9092
+  restart: unless-stopped
+  networks: [net]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    kafka-init:
+      condition: service_completed_successfully
+services:
+  dashboard:
+    <<: *live
+    ports: ["127.0.0.1:8050:8000"]
+  activity:
+    <<: *live
+    volumes: ["./data/raw:/app/data/raw:ro"]
+    command: ["python","-m","dashboard.consumer"]
+  simulation:
+    <<: *live
+    volumes: ["./data/raw:/app/data/raw:ro","./producers:/app/producers:ro"]
+    command: ["python","producers/live.py","--stream","both"]

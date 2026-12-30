@@ -5,6 +5,7 @@ on:
     paths:
       - dashboard/StreamBharat.html
       - dashboard/live.js
+      - dashboard/simulation.*
       - dashboard/replay.json
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -32,7 +33,7 @@ jobs:
         run: |
           mkdir _site
           cp dashboard/StreamBharat.html _site/index.html
-          if test -f dashboard/live.js; then cp dashboard/live.js dashboard/replay.json _site/; fi
+          cp dashboard/live.js dashboard/replay.json dashboard/simulation.{json,mjs} _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

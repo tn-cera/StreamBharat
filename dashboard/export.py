@@ -1,9 +1,9 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from sbetl.jobs.serve_postgres import connect
 
-queries = dict(
+
+QUERIES = dict(
     daily="""select day,sum(seconds)/3600.0,dau,mau,breaks,filled,charges,amount,unsettled,doubles,issues
  from watch_time_daily join active_users using(day)
  left join (select day,sum(breaks) breaks,sum(breaks-unfilled) filled from ad_delivery group by day) a using(day)
@@ -22,8 +22,10 @@ queries = dict(
 )
 
 
-def export():
+def snapshot(connect):
+    queries = QUERIES.copy()
     with connect() as db, db.cursor() as c:
+        c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         data = {"asof": datetime.now(timezone.utc).isoformat()}
         c.execute("select to_regclass('trending'),to_regclass('alerts')")
         trends, alerts = c.fetchone()
@@ -48,6 +50,12 @@ def export():
         ensure_ascii=False,
         separators=(",", ":"),
     ).replace("<", "\\u003c")
+    return data
+
+
+def export():
+    from sbetl.jobs.serve_postgres import connect
+    data = snapshot(connect)
     root = Path(__file__).parent
     (root / "StreamBharat.html").write_text(
         (root / "template.html").read_text(encoding="utf8").replace("__DATA__", data),

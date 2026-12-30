@@ -4,6 +4,26 @@ An OTT analytics lab using Kafka 3.8, Spark 3.5.3, Delta Lake 3.2.1, PostgreSQL 
 
 ![StreamBharat audience analytics](docs/dashboard.png)
 
+## Live dashboard
+
+The Live tab refreshes every five seconds. It shows the last minute of viewers, starts, impressions, ad spend, trending titles and frequency alerts. Pause holds the display. Resume returns to the newest sample. Export CSV downloads the visible time series.
+
+### Quick demo
+
+Run `python -m http.server 8050 --directory dashboard --bind 127.0.0.1` and open [the dashboard](http://127.0.0.1:8050/StreamBharat.html). The browser simulator creates a shared sequence of synthetic two-second batches from the clock. No broker is required. **October replay** cycles through 669 overlapping hourly windows from October 1–7, advancing 15 simulated minutes every five seconds. Run `python -m dashboard.build_replay` after generating raw data to rebuild replay.json. Replay uses playback arrivals and raw gateway receipts before reconciliation. The historical tabs retain the warehouse snapshot. Opening the HTML directly from disk keeps the original offline experience.
+
+### Connect Kafka and PostgreSQL
+
+From the repository root, generate the files once with `python generate_streambharat.py` if data/raw is missing. The following starts the two live topics' producer, a separate consumer group, Flask with Gunicorn and their dependencies.
+
+```bash
+docker compose -f docker-compose.yml -f compose.live.yml up -d --build dashboard activity simulation
+```
+
+Open [the connected dashboard](http://127.0.0.1:8050/). Allow a few seconds for the first sample. The producer sends synthetic playback starts and impressions to ott.live.plays and ott.live.ads. The consumer writes rolling samples to PostgreSQL sb_live. Flask serves /api/live and /api/dashboard. Kafka lag covers those two live topics. The live alert counter uses the campaign threshold over 60 seconds for the demo. The historical report uses the daily cap. The live feed has no billing or playback heartbeats, so watch hours and payments are available in replay and warehouse reports.
+
+If the producer stops, the live API returns 503 after 16 seconds without a sample. Resume by restarting simulation. The consumer rebuilds its minute of history after restart. The six historical tabs check PostgreSQL for changes every five seconds and keep their saved view until the first warehouse load. Run the Spark pipeline below for a full warehouse refresh. The live consumer operates independently of Spark. To test the window logic, install the packages in dashboard/Dockerfile and run `python -m dashboard.check_live`.
+
 ## Run the project
 
 Install Docker Desktop with Compose v2. Allocate at least 8 GB for core services and preferably 12–16 GB with both optional profiles. Run these commands from this directory.

@@ -317,6 +317,19 @@
         padding: 7px;
       }
     }
+    #strip[hidden]{display:none}
+    #strip{margin:0 0 20px;gap:10px;padding:10px 14px;border-radius:12px;background:#e2f2f1;color:#254957;font-size:13px}
+    #signal{color:#11645b;border:0;background:transparent;font-weight:700;padding:6px 0}
+    #signal:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#07887e;margin-right:8px}
+    #signal[data-kind="wait"]:before{background:#c76a15}
+    #warehouse{margin-left:auto}
+    #pause{padding:6px 14px}
+    .clear{color:#08766b;margin-top:18px}
+    nav{min-width:0;overflow:auto}
+    nav button{white-space:nowrap}
+    header strong{white-space:nowrap}
+    @media(max-width:1180px){header small{display:none}}
+    @media(max-width:650px){#warehouse{margin:0}#stamp{width:100%;order:3}.stat{font-size:19px}}
   </style>
   <header>
     <div>
@@ -343,11 +356,17 @@
         ><button id="csv">↓ Export CSV</button>
       </div>
     </div>
+    <div id="strip" class="flex" hidden>
+      <button id="signal" type="button">Connecting…</button>
+      <span id="stamp"></span>
+      <span id="warehouse">History · Saved snapshot</span>
+      <button id="pause" type="button">Pause</button>
+    </div>
     <div id="body"></div>
     <footer id="foot"></footer>
   </main>
   <script>
-    const D = __DATA__,
+    let D = __DATA__,
       $ = (id) => document.getElementById(id),
       names = [
         "Overview",
@@ -355,7 +374,7 @@
         "Ad sales",
         "Finance",
         "Data quality",
-        "Pipeline",
+        "Pipeline", "Live",
       ],
       titles = [
         "Audience overview",
@@ -363,7 +382,7 @@
         "Ad delivery",
         "Revenue reconciliation",
         "Quality checks",
-        "Pipeline health",
+        "Pipeline health", "Live activity",
       ],
       colors = ["#008d82", "#536ad3", "#dc762d", "#9a53bb"],
       fmt = (n, p = 0) =>
@@ -375,7 +394,7 @@
           .replaceAll(">", "&gt;"),
       month = (m) => ["July", "August", "September", "October"][+m - 7],
       sum = (a, j) => a.reduce((v, r) => v + (+r[j] || 0), 0);
-    let tab = 0,
+    let tab = location.protocol==="file:" ? 0 : 6,
       metric = 1,
       lang = "",
       output = [],
@@ -438,7 +457,7 @@
         a
           .map(
             (v, i) =>
-              (i * 98) / (a.length - 1) +
+              (i * 98) / Math.max(1,a.length - 1) +
               "," +
               (37 - (33 * (v - min)) / (max - min || 1)),
           )
@@ -497,9 +516,9 @@
           '<text text-anchor="middle" x="' +
           X(k) +
           '" y="258">' +
-          rows[k][0].slice(8) +
+          (tab===6 ? rows[k][0].slice(frame.streaming?14:11,frame.streaming?19:16) : rows[k][0].slice(8) +
           " " +
-          month(rows[k][0].slice(5, 7)).slice(0, 3) +
+          month(rows[k][0].slice(5, 7)).slice(0, 3)) +
           "</text>";
       }
       svg +=
@@ -569,7 +588,7 @@
         grid = (l, r) => '<div class="grid">' + l + r + "</div>",
         money = (n) => "₹" + fmt(n),
         series = (j) => d.map((r) => r[j] || 0);
-      $("tabs").innerHTML = names
+      $("tabs").innerHTML = (location.protocol==="file:"?names.slice(0,6):names)
         .map(
           (n, i) =>
             '<button class="' +
@@ -581,6 +600,8 @@
             "</button>",
         )
         .join("");
+      $("csv").disabled=false;
+      if(tab===6) return showLive();
       $("title").textContent = titles[tab];
       $("period").hidden = tab === 5;
       $("subtitle").textContent =
@@ -859,6 +880,13 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
-    render();
+    if(location.protocol==="file:") render();
+    else {
+      $("strip").hidden=false;
+      const live=document.createElement("script");
+      live.src="./live.js";
+      live.onerror=()=>{tab=0;names.pop();$("strip").hidden=true;render()};
+      document.head.appendChild(live);
+    }
   </script>
 </html>
